@@ -31,3 +31,21 @@ fn name() {
 		unspecified
 	);
 }
+
+// `no_repr` omits the default `#[repr(i32)]`; conversions must keep working.
+#[proto_enum]
+#[proto(no_repr)]
+enum EnumWithoutRepr {
+	Unspecified,
+	A,
+}
+
+#[test]
+fn no_repr_conversions() {
+	assert_eq_pretty!(i32::from(EnumWithoutRepr::A), 1);
+	assert_eq_pretty!(EnumWithoutRepr::try_from(1).unwrap(), EnumWithoutRepr::A);
+	assert_eq_pretty!(
+		EnumWithoutRepr::from_int_or_default(15),
+		EnumWithoutRepr::Unspecified
+	);
+}

@@ -10,6 +10,7 @@ pub struct EnumAttrs {
 	pub deprecated: bool,
 	pub file: Option<Ident>,
 	pub module_path: Option<TokenStream2>,
+	pub no_repr: bool,
 }
 
 pub fn process_derive_enum_attrs(
@@ -24,6 +25,7 @@ pub fn process_derive_enum_attrs(
 	let mut deprecated = false;
 	let mut file: Option<Ident> = None;
 	let mut module_path: Option<TokenStream2> = None;
+	let mut no_repr = false;
 
 	for attr in attrs {
 		let ident = if let Some(ident) = attr.path().get_ident() {
@@ -72,6 +74,9 @@ pub fn process_derive_enum_attrs(
 						"name" => {
 							proto_name = Some(meta.parse_value::<ParsedStr>()?);
 						}
+						"no_repr" => {
+							no_repr = true;
+						}
 						_ => return Err(meta.error("Unknown attribute")),
 					};
 
@@ -93,5 +98,6 @@ pub fn process_derive_enum_attrs(
 		deprecated,
 		file,
 		module_path,
+		no_repr,
 	})
 }

@@ -79,7 +79,10 @@ fn extract_enum_data(item: &mut ItemEnum) -> syn::Result<EnumData> {
 				tag_allocator.next_tag(variant.ident.span())?.num
 			};
 
-			let tag_expr: Expr = parse_quote!(#next_tag);
+			// Unsuffixed so that the discriminant is also valid for enums
+			// that opt out of `#[repr(i32)]` via `no_repr`.
+			let tag_lit = proc_macro2::Literal::i32_unsuffixed(next_tag);
+			let tag_expr: Expr = parse_quote!(#tag_lit);
 			variant.discriminant = Some((token::Eq::default(), tag_expr));
 
 			next_tag
@@ -116,6 +119,7 @@ pub fn enum_proc_macro(mut item: ItemEnum) -> TokenStream2 {
 				deprecated,
 				file,
 				module_path,
+				no_repr,
 				..
 			},
 	} = extract_enum_data(&mut item).unwrap_or_else(|e| {
@@ -257,8 +261,14 @@ pub fn enum_proc_macro(mut item: ItemEnum) -> TokenStream2 {
 		|path_override| path_override.to_token_stream(),
 	);
 
+	let repr_attr = if no_repr {
+		quote! {}
+	} else {
+		quote! { #[repr(i32)] }
+	};
+
 	quote! {
-	  #[repr(i32)]
+	  #repr_attr
 	  #[derive(::protify::macros::__Enum, Hash, PartialEq, Eq, Debug, Clone, Copy)]
 	  #item
 

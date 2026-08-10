@@ -102,6 +102,12 @@ fn main() {
     - Description:
         Specifies the parent message of a nested enum.
 
+- `no_repr`
+    - Type: flag
+    - Example: `#[proto(no_repr)]`
+    - Description:
+        Omits the `#[repr(i32)]` attribute that the macro adds to the enum by default. This is useful when combining the macro with derives that reject an explicit `repr`, such as `sqlx::Type` in its Postgres-native-enum mode. The generated `i32` conversions do not depend on the `repr`, so they keep working.
+
 - `deprecated`
     - Type: Ident
     - Example: `#[proto(deprecated = false)]` or `#[deprecated]`
