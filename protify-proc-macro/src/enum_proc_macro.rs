@@ -274,7 +274,9 @@ pub fn enum_proc_macro(mut item: ItemEnum) -> TokenStream2 {
 			type Error = ::protify::prost::UnknownEnumValue;
 
 			#[inline]
-			fn try_from(value: i32) -> Result<Self, Self::Error> {
+			// Fully qualified to avoid `ambiguous_associated_items` when the
+			// enum has a variant named `Error`.
+			fn try_from(value: i32) -> Result<Self, <Self as TryFrom<i32>>::Error> {
 				#try_from_impl
 			}
 	  }

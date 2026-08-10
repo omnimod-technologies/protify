@@ -31,3 +31,20 @@ fn name() {
 		unspecified
 	);
 }
+
+// Regression test: the generated `TryFrom<i32>` impl must not trigger the
+// `ambiguous_associated_items` lint when a variant is named `Error`.
+#[proto_enum]
+enum EnumWithErrorVariant {
+	Unspecified,
+	Error,
+}
+
+#[test]
+fn variant_named_error() {
+	assert_eq_pretty!(
+		EnumWithErrorVariant::try_from(1).unwrap(),
+		EnumWithErrorVariant::Error
+	);
+	assert!(EnumWithErrorVariant::try_from(15).is_err());
+}
