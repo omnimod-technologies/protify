@@ -75,6 +75,28 @@ pub(crate) struct CelProgramInner {
 #[error("")]
 pub struct CelError;
 
+// The `serde(from = "CelRule", into = "CelRule")` conversion on `CelProgram`
+// needs this impl whenever `serde` is active, including without `cel`.
+#[cfg(not(feature = "cel"))]
+impl From<CelRule> for CelProgram {
+	#[inline]
+	fn from(value: CelRule) -> Self {
+		Self::new(value)
+	}
+}
+
+#[cfg(not(feature = "cel"))]
+impl CelProgram {
+	/// Creates a new program from a [`CelRule`].
+	#[must_use]
+	#[inline]
+	pub fn new(rule: CelRule) -> Self {
+		Self {
+			inner: Arc::new(CelProgramInner { rule }),
+		}
+	}
+}
+
 #[cfg(feature = "cel")]
 pub use cel_impls::*;
 
